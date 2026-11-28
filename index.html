@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hellen Ngoc-Ha Nguyen-Hoang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+    /* ===== Bảng màu chung: tông pastel dịu ===== */
+    :root {
+        --sky: #232846;
+        --pink: #f4bfd0;
+        --pink-light: #fde3ec;
+        --pink-deep: #d08aa2;
+        --pink-text: #8a4a62;
+        --mint: #bfe6d3;
+        --cream: #fff6ec;
+        --panel-bg: rgba(38, 43, 74, 0.95);
+    }
+
+    body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        background-color: var(--sky);
+        font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+    #scroller { height: 400vh; }
+    canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* ===== Tên + link ở góc trên trái ===== */
+    #title {
+        position: fixed;
+        top: 22px;
+        left: 28px;
+        max-width: 46vw;
+        color: var(--cream);
+        text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+        z-index: 3;
+    }
+    #title h1 { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 800; letter-spacing: .5px; }
+    #title h1 span { color: var(--pink); }
+    #title p { margin: 2px 0 6px; font-size: 14px; color: rgba(255,246,236,.75); line-height: 1.45; }
+    #title .links { font-size: 13px; }
+    #title .links a { color: var(--mint); text-decoration: none; margin-right: 12px; }
+    #title .links a:hover { color: var(--pink); }
+
+    /* ===== Thanh menu: cách bấm cho người không biết bấm hộp ===== */
+    #nav {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        z-index: 3;
+    }
+    #nav button {
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 7px 15px;
+        border-radius: 999px;
+        border: 1px solid rgba(244, 191, 208, .45);
+        background: rgba(35, 40, 70, .55);
+        color: var(--cream);
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+    }
+    #nav button:hover { background: rgba(244, 191, 208, .2); transform: translateY(-1px); }
+    #nav button.primary { background: var(--pink); color: var(--pink-text); border-color: var(--pink); font-weight: 800; }
+    #nav button.primary:hover { background: var(--pink-light); }
+
+    @media (max-width: 900px) {
+        #title { max-width: none; right: 20px; left: 20px; top: 16px; }
+        #title p { font-size: 12.5px; }
+        #nav { top: auto; bottom: 64px; left: 12px; right: 12px; justify-content: center; gap: 6px; }
+        #nav button { font-size: 12px; padding: 6px 11px; }
+    }
+
+    /* ===== Hộp mèo treo trên cành ===== */
+    .box {
+        position: fixed;
+        width: clamp(64px, 8vw, 112px);
+        transform-origin: 50% 0;
+        animation: swing 3.4s ease-in-out infinite alternate;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 1s ease;
+        z-index: 2;
+    }
+    .box.show { opacity: 1; }
+    .box .string { width: 2px; height: 30px; margin: 0 auto; background: rgba(255,246,236,.55); }
+    .box svg { position: relative; display: block; width: 100%; overflow: visible; transition: transform .25s ease; }
+    .box:hover svg { transform: scale(1.07); }
+    @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+    .box .lid { transform-box: view-box; transform-origin: 248px 186px; transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+    .box .cat { transition: transform .55s cubic-bezier(.3,1.6,.5,1) .1s; }
+    .box .paws { opacity: 0; transition: opacity .3s .4s; }
+    /* rê chuột vào: nắp hé ra, mèo ngẩng đầu ló lên nhìn */
+    .box:hover .lid { transform: rotate(-28deg); }
+    .box:hover .cat { transform: translateY(-40px); }
+    .box.open .lid { transform: rotate(-115deg); }
+    .box.open .cat { transform: translateY(-64px); }
+    .box.open .paws { opacity: 1; }
+
+    /* Hộp Introduction: to hơn, có quầng sáng và nhãn "start here" */
+    .box.intro { width: clamp(88px, 11.5vw, 150px); animation-duration: 4.2s; }
+    .box.intro .string { height: 46px; }
+    .box .glow {
+        position: absolute;
+        left: 50%; top: 62%;
+        width: 150%; aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(244,191,208,.55) 0%, rgba(244,191,208,0) 65%);
+        animation: pulse 2.2s ease-in-out infinite;
+        pointer-events: none;
+    }
+    @keyframes pulse { 0%,100% { opacity: .45; transform: translate(-50%,-50%) scale(.9); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); } }
+    .box .tag {
+        position: absolute;
+        left: 50%; top: -6px;
+        transform: translate(-50%, -100%);
+        padding: 6px 15px;
+        border-radius: 999px;
+        background: var(--cream);
+        color: var(--pink-text);
+        font-size: clamp(14px, 1.3vw, 17px);
+        font-weight: 800;
+        white-space: nowrap;
+        animation: bob 1.6s ease-in-out infinite;
+        pointer-events: none;
+    }
+    .box .tag::after {
+        content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+        border: 5px solid transparent; border-bottom: 0; border-top-color: var(--cream);
+    }
+    @keyframes bob { 0%,100% { margin-top: 0; } 50% { margin-top: -6px; } }
+
+    /* ===== Bảng nội dung khi mở hộp ===== */
+    #panel-wrap {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(20, 22, 45, 0.4);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .35s ease;
+        z-index: 10;
+    }
+    #panel-wrap.show { opacity: 1; pointer-events: auto; }
+    #panel {
+        position: relative;
+        width: min(680px, 90vw);
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 28px 32px;
+        border-radius: 22px;
+        background: var(--panel-bg);
+        border: 1.5px solid rgba(244, 191, 208, .4);
+        color: rgba(255, 246, 236, .9);
+        line-height: 1.7;
+        transform: translateY(20px) scale(.97);
+        transition: transform .35s cubic-bezier(.3,1.4,.5,1);
+    }
+    #panel-wrap.show #panel { transform: none; }
+    #panel h2 { margin: 0 0 4px; color: var(--pink); font-size: 26px; font-weight: 800; }
+    #panel .state { margin: 0 0 18px; font-size: 13px; color: var(--mint); font-style: italic; }
+    #panel h3 { color: var(--mint); font-size: 16px; margin: 22px 0 6px; }
+    #panel a { color: var(--pink); }
+    #panel ul, #panel ol { padding-left: 20px; margin: 6px 0; }
+    #panel li { margin-bottom: 6px; }
+    #panel .meta { color: rgba(255,246,236,.6); font-size: 13.5px; }
+    #close {
+        position: absolute; top: 14px; right: 16px;
+        width: 34px; height: 34px; border-radius: 50%;
+        border: 1px solid rgba(244,191,208,.5); background: transparent;
+        color: var(--pink); font-size: 18px; cursor: pointer;
+    }
+    #close:hover { background: rgba(244,191,208,.15); }
+
+    .linkgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+    .linkgrid a {
+        display: block; padding: 10px 14px; border-radius: 12px; text-decoration: none;
+        background: rgba(191, 230, 211, .08); border: 1px solid rgba(191, 230, 211, .28);
+        color: var(--cream) !important; font-weight: 600;
+    }
+    .linkgrid a small { display: block; font-weight: 400; color: rgba(255,246,236,.6); }
+    .linkgrid a:hover { border-color: var(--pink); }
+
+    .hobbies { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 10px; }
+    .hobby { padding: 14px; border-radius: 14px; background: rgba(191, 230, 211, .08); border: 1px solid rgba(191, 230, 211, .25); }
+    .hobby b { display: block; color: var(--cream); margin-bottom: 2px; }
+    .hobby small { color: rgba(255,246,236,.65); }
+    .post { padding: 12px 0; border-bottom: 1px dashed rgba(191,230,211,.25); }
+    .post small { color: var(--mint); }
+
+    /* ===== Gợi ý cuộn ===== */
+    #scrollhint {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: rgba(35, 40, 70, .6);
+        color: var(--cream);
+        font-size: 13.5px;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity .6s ease;
+        z-index: 3;
+    }
+    #scrollhint .mouse {
+        width: 14px; height: 21px; border: 2px solid var(--cream); border-radius: 8px; position: relative; flex: none;
+    }
+    #scrollhint .mouse::after {
+        content: ''; position: absolute; left: 50%; top: 4px; width: 3px; height: 5px; margin-left: -1.5px;
+        border-radius: 2px; background: var(--pink); animation: wheel 1.4s ease-in-out infinite;
+    }
+    @keyframes wheel { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(7px); } }
+    @media (max-width: 760px) { #scrollhint { font-size: 11.5px; bottom: 16px; white-space: normal; width: max-content; max-width: 88vw; text-align: center; } }
+
+    /* ===== Borges: lời thì thầm từ các vũ trụ khác ===== */
+    .whisper {
+        position: fixed;
+        transform: translate(-50%, -100%);
+        padding: 4px 10px;
+        border-radius: 10px;
+        background: rgba(35, 40, 70, .75);
+        border: 1px dashed rgba(191, 230, 211, .5);
+        color: rgba(255, 246, 236, .85);
+        font-size: 12px;
+        font-style: italic;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+        z-index: 1;
+    }
+    .whisper.show { opacity: 1; }
+    .whisper::after {
+        content: ''; position: absolute; left: 50%; bottom: -9px; width: 6px; height: 6px; margin-left: -3px;
+        border-radius: 50%; background: rgba(191, 230, 211, .8);
+    }
+    #title #legend {
+        margin: 10px 0 0; max-width: 270px;
+        color: rgba(255,246,236,.6); font-size: 12.5px; line-height: 1.5; font-style: italic;
+    }
+    #legend b { color: #fde3ec; font-style: normal; }
+    @media (max-width: 760px), (max-height: 680px) { #title #legend { display: none; } }
+</style>
+</head>
+<body>
+<div id="scroller"></div>
+<canvas id="c"></canvas>
+
+<div id="title">
+    <h1>Hellen Ngoc-Ha <span>Nguyen-Hoang</span></h1>
+    <p>Operations Research Master's Student at The College of William &amp; Mary</p>
+    <!-- SỬA: link nhanh dưới tên -->
+    <div class="links">
+        <a href="mailto:hnguyen03@wm.edu">Email</a>
+        <a href="https://linkedin.com/in/nguyen-ngocha" target="_blank">LinkedIn</a>
+        <a href="#" target="_blank">CV</a>
+    </div>
+    <p id="legend">A garden of forking paths: the <b>glowing paths</b> are the ones I took. The faded branches are other universes, other Hellens.</p>
+</div>
+
+<nav id="nav"></nav>
+<div id="whisper" class="whisper"></div>
+
+<div id="scrollhint"><span class="mouse"></span><span id="scrolltext">scroll down to help the little cat push her bubble up the hill</span></div>
+
+<div id="panel-wrap">
+    <div id="panel">
+        <button id="close" aria-label="Close">×</button>
+        <div id="panel-body"></div>
+    </div>
+</div>
+
+<!-- =====================================================
+     NỘI DUNG CÁC HỘP: sửa thoải mái trong các <template>
+     data-label = chữ in trên hộp và trên menu
+     data-x, data-y = vị trí mong muốn để treo hộp (tỉ lệ màn hình)
+     ===================================================== -->
+<template id="sec-intro" data-label="Introduction" data-x="0.5" data-y="0.47">
+    <h2>Introduction</h2>
+    <p class="state">Box opened. Wavefunction collapsed into: Hellen.</p>
+    <p>Hi, I'm <b>Hellen Ngoc-Ha Nguyen-Hoang</b>. I'm a master's student in Computational Operations Research at The College of William &amp; Mary, where I'm a fully funded graduate assistant. Before that, I studied Applied Mathematics &amp; Computer Science at Fulbright University Vietnam.</p>
+    <p>I work on <b>optimization under uncertainty</b>: simulation-based optimization, learning-augmented optimization, and discrete optimization. Lately that means energy systems (demand response) and routing problems for transportation.</p>
+    <p>Outside research, I bake, cook, crochet, draw, dance, travel, listen to different types of music, and work out (fun fact: black belt in karate). I also push metaphorical boulders up hills. <!-- SỬA: viết lại theo giọng của bà --></p>
+
+    <h3>Find me</h3>
+    <!-- SỬA: điền link thật, thêm hoặc bớt ô tùy ý -->
+    <div class="linkgrid">
+        <a href="mailto:hnguyen03@wm.edu">Email<small>hnguyen03@wm.edu</small></a>
+        <a href="https://linkedin.com/in/nguyen-ngocha" target="_blank">LinkedIn<small>nguyen-ngocha</small></a>
+        <a href="#" target="_blank">CV<small>PDF</small></a>
+        <a href="#" target="_blank">Google Scholar<small>add link</small></a>
+        <a href="#" target="_blank">GitHub<small>add link</small></a>
+    </div>
+</template>
+
+<template id="sec-academic" data-label="Academic" data-x="0.27" data-y="0.36">
+    <h2>Academic</h2>
+    <p class="state">Box opened. The cat was doing research the whole time.</p>
+
+    <h3>Education</h3>
+    <ul>
+        <li><b>M.S. in Computational Operations Research</b>, The College of William &amp; Mary <span class="meta">· 2025 – present</span><br>
+            <span class="meta">Fully Funded Graduate Assistantship · Graduate Studies Advisory Board Master's Fellowship</span></li>
+        <li><b>B.S. in Applied Mathematics &amp; Computer Science</b>, Fulbright University Vietnam <span class="meta">· 2021 – 2025</span><br>
+            <span class="meta">Full-ride scholarship</span></li>
+    </ul>
+
+    <h3>Research interests</h3>
+    <p>Optimization under Uncertainty · Simulation-based Optimization · Learning-Augmented Optimization · Discrete Optimization</p>
+
+    <h3>Publications &amp; manuscripts</h3>
+    <ol>
+        <li><b>Nguyen-Hoang, N.-H.</b>, Zhao, F., and Wu, Y. "Assessing the Reliability of Demand Response Procurement under Participation Uncertainty." <i>Winter Simulation Conference (WSC) 2026</i>, accepted.</li>
+        <li><b>Nguyen-Hoang, N.-H.</b>, Babu, L. K., Khanna, A., and Mukhopadhyay, A. "Optimizing Field Operations for Road Closure Inspection in Transportation Cyber-Physical Systems." Under review.</li>
+        <li>Babu, L. K., An, Z., <b>Nguyen-Hoang, N.-H.</b>, Khanna, A., Barbour, W., Dubey, A., Work, D., Ma, M., and Mukhopadhyay, A. "SENTRY: A Civic Partnership for Sensor-Enabled Enforcement and Routing for Non-Compliant Traffic Right-of-Way Closures." Under review.</li>
+    </ol>
+
+    <h3>Talks &amp; posters</h3>
+    <ul>
+        <li>Invited talk, <i>INFORMS Annual Meeting 2026</i>: Assessing the Reliability of Demand Response Procurement for Energy Network under Participation Uncertainty.</li>
+        <li>Poster: road-closure officer routing, Commonwealth Cyber Initiative Coastal Virginia Research Showcase, and W&amp;M Computer Science Research Symposium.</li>
+        <li>Research seminar talk, Fulbright University Vietnam (2024): Walktrap, community detection using random walks.</li>
+    </ul>
+
+    <h3>Research experience</h3>
+    <ul>
+        <li><b>Road-Closure Officer Routing</b>, W&amp;M, with Prof. Ayan Mukhopadhyay <span class="meta">· 2026 – present</span></li>
+        <li><b>Demand Response Procurement under Participation Uncertainty</b>, W&amp;M, with Prof. Yutong Wu <span class="meta">· 2025 – present</span></li>
+        <li><b>Graph Neural Networks for Medical-Image Graph Matching</b>, U.S. Naval Academy, with Dr. Duy Duong Tran <span class="meta">· 2024 – 2025</span></li>
+        <li><b>Double-Auction Resource Allocation for UAV-Assisted Edge Computing</b>, Phenikaa University, with Dr. Luong Nguyen <span class="meta">· 2023 – 2024</span></li>
+    </ul>
+
+    <h3>Honors</h3>
+    <ul>
+        <li>Second Prize in Analysis, Vietnamese National Mathematical Olympiad for undergraduates (2023, 2024)</li>
+        <li>Vietnam Institute for Advanced Study in Mathematics Scholarship (2018, 2023, 2024)</li>
+        <li>VinBigData Fellowship (2024)</li>
+        <li>Graduate Conference Travel Funding, William &amp; Mary</li>
+    </ul>
+</template>
+
+<template id="sec-services" data-label="Services" data-x="0.73" data-y="0.36">
+    <h2>Services</h2>
+    <p class="state">Box opened. The cat is helping other people push their boulders.</p>
+
+    <h3>Teaching</h3>
+    <ul>
+        <li><b>Graduate Teaching Assistant</b>, William &amp; Mary <span class="meta">· 2025 – present</span><br>
+            Lead weekly Calculus Lab sessions for 70+ students; grade Ordinary Differential Equations, Mathematical Statistics, and Linear Algebra; one-on-one Calculus tutoring at the academic support center.</li>
+        <li><b>Teaching Assistant</b>, Fulbright University Vietnam <span class="meta">· 2022 – 2024</span><br>
+            Office hours, grading, workshops, and exam reviews for Artificial Intelligence, Ideas of Mathematics, Calculus, and Mathematics for Economists.</li>
+    </ul>
+
+    <h3>Mentoring</h3>
+    <ul>
+        <li>Mentor, <i>Mathematics for Generative AI</i>, Projects in Mathematics and Applications (PiMA)</li>
+    </ul>
+
+    <h3>Community &amp; leadership</h3>
+    <ul>
+        <li>Vice President, STEM Club, Fulbright University Vietnam</li>
+        <li>Head Organizer (two seasons), Trivia Night, STEM Club</li>
+        <li>Head of Marketing / Content Writer, Innovation Talk Series, Fulbright STEM Club</li>
+        <li>Founder &amp; President, Multimedia and Communication Club, Nguyen Chi Thanh High School for the Gifted</li>
+    </ul>
+    <!-- SỬA: thêm reviewing, tổ chức hội thảo... khi có -->
+</template>
+
+<template id="sec-blog" data-label="Blog" data-x="0.1" data-y="0.45">
+    <h2>Blog</h2>
+    <p class="state">Box opened. Thoughts found inside, mostly unfinished.</p>
+    <!-- SỬA: mỗi bài là một .post -->
+    <div class="post"><small>Coming soon</small><br><b>Pushing the boulder: notes from PhD application season</b></div>
+    <div class="post"><small>Coming soon</small><br><b>Flow matching, explained with bubbles</b></div>
+    <div class="post"><small>Coming soon</small><br><b>What game theory taught me about group projects</b></div>
+</template>
+
+<template id="sec-misc" data-label="Misc." data-x="0.9" data-y="0.45">
+    <h2>Miscellaneous</h2>
+    <p class="state">Box opened. Many universes, many Hellens. Here are the hobbies from all of them.</p>
+    <div class="hobbies">
+        <!-- SỬA: thêm ảnh hoặc mô tả cho từng sở thích -->
+        <div class="hobby"><b>🧁 Baking</b><small>Cakes, breads, happy accidents</small></div>
+        <div class="hobby"><b>🍳 Cooking</b><small>Home food and experiments</small></div>
+        <div class="hobby"><b>🧶 Crochet</b><small>Yarn projects in progress, forever</small></div>
+        <div class="hobby"><b>💃 Dancing</b><small>I enjoyed all my beloved dance classes and hope to continue</small></div>
+        <div class="hobby"><b>🥋 Sports</b><small>I've tried many sports, but I'm not good at most of them. I enjoy working out. Fun fact: black belt in karate!</small></div>
+        <div class="hobby"><b>🎧 Music</b><small>I listen to different types of music</small></div>
+        <div class="hobby"><b>🎨 Drawing</b><small>Doodles, sketches, and little drawings</small></div>
+        <div class="hobby"><b>✈️ Travel</b><small>Collecting places and the food there</small></div>
+        <div class="hobby"><b>✨ ...</b><small>More to come</small></div>
+    </div>
+</template>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const CONFIG = {
+    seed: 11,
+
+    // Cây
+    trunkStrands: 10,
+    trunkWidth: 0.15,
+    trunkHeight: 0.27,
+    trunkThickness: 22,
+    limbs: 9,
+    depth: 6,
+    spread: 150,
+    branchAngle: 30,
+    baseLength: 0.14,
+    lengthRatio: 0.76,
+    widthRatio: 0.66,
+    curvature: 0.35,
+    extraBranch: 0.35,
+    widen: 1.4,
+    leafDensity: 6,
+    leafLength: 30,
+    blossomChance: 0.12,
+
+    // Đồi (chân trang): y = base − height·sin(π·u^k) − ripple
+    hillBase: 0.96,
+    hillHeight: 0.22,
+    peakSkew: 3.1,
+    rippleAmp: 0.02,
+    rippleFreq: 5,
+
+    catSize: 0.8,
+    ballSize: 0.8,
+    smooth: 0.08,
+    wind: 1,
+};
+
+/* Màu canvas: pastel dịu */
+const COLORS = {
+    skyTop: '#232846',
+    skyBottom: '#4b4775',
+    far: '#373a62',
+    mid: '#4a5878',
+    trunk: '#5a7d70',
+    branch: '#6b8f80',
+    leaves: ['#a9d8c0', '#bfe6d3', '#d4efe1', '#94c8ae', '#e2f5ea'],
+    blossom: ['#f4c4d4', '#fbe0e9'],
+    hill: '#bfe6d3',
+    road: '#fff6ec',
+    flower: '#f8d3df',
+    cat: { body: '#f4bfd0', light: '#fde3ec', line: '#6b5a55', blush: '#f39bb8' },
+    box: { body: '#f4bfd0', lid: '#f0b0c4', inside: '#e3a0b6', stroke: '#d08aa2', text: '#8a4a62' },
+};
+
+/* ========================================================= */
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, DPR, S;
+let segments = [], leaves = [], tips = [], maxBirth = 0, growStart = 0;
+let groundY, trunkTopY, centerX, cache = null;
+let target = 0, prog = 0, walked = 0, lastU = 0, topTime = null;
+const stars = [];
+
+let seedState = 1;
+const rand = () => { seedState = (seedState * 16807) % 2147483647; return (seedState - 1) / 2147483646; };
+
+/* ---------------- Cây ---------------- */
+function buildTree() {
+    seedState = CONFIG.seed;
+    segments = []; leaves = []; tips = []; maxBirth = 0; cache = null;
+    centerX = W / 2;
+    groundY = hillY(uOf(centerX)) + 12;
+    trunkTopY = groundY - H * CONFIG.trunkHeight;
+
+    const baseW = W * CONFIG.trunkWidth, topW = baseW * 0.45, n = CONFIG.trunkStrands;
+    for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        const x0 = centerX - baseW / 2 + t * baseW + (rand() - .5) * 10;
+        const x1 = centerX - topW / 2 + t * topW + (rand() - .5) * 8;
+        segments.push({ x0, y0: groundY, cx: (x0 + x1) / 2 + (rand() - .5) * baseW * .35, cy: (groundY + trunkTopY) / 2, x1, y1: trunkTopY,
+            w: CONFIG.trunkThickness * (.6 + rand() * .6), color: shade(COLORS.trunk, (rand() - .5) * .3), birth: 0, dur: 1.2 });
+    }
+    const L0 = Math.min(W, H) * CONFIG.baseLength, sp = CONFIG.spread * Math.PI / 180;
+    for (let i = 0; i < CONFIG.limbs; i++) {
+        const t = i / (CONFIG.limbs - 1);
+        branch(centerX - topW / 2 + t * topW, trunkTopY + rand() * 16, -Math.PI / 2 - sp / 2 + t * sp + (rand() - .5) * .15,
+            L0 * (.85 + rand() * .3), CONFIG.trunkThickness * .7, 0, -1);
+    }
+    growStart = performance.now();
+    placeBoxes();
+}
+
+function branch(x, y, a, len, w, d, parent) {
+    const L = len * (.8 + .25 * Math.abs(Math.cos(a)));
+    const x1 = Math.max(10, Math.min(W - 10, x + Math.cos(a) * L * CONFIG.widen));
+    const y1 = Math.max(40, Math.min(y + Math.sin(a) * L, trunkTopY + 40));
+    const k = CONFIG.curvature, birth = 1.1 + d * .45;
+    segments.push({ x0: x, y0: y, cx: (x + x1) / 2 + (rand() - .5) * L * k, cy: (y + y1) / 2 + (rand() - .5) * L * k, x1, y1, w,
+        color: shade(COLORS.branch, d * .05 - .08), birth, dur: .6, parent, path: -1 });
+    const me = segments.length - 1;
+    maxBirth = Math.max(maxBirth, birth + .6);
+    if (d >= CONFIG.depth - 1 || L < 6) { tips.push({ x: x1, y: y1, seg: me }); addLeaves(x1, y1, birth + .5); return; }
+    if (d >= 2) addLeaves((x + x1) / 2, (y + y1) / 2, birth + .6);
+    const kids = 2 + (rand() < CONFIG.extraBranch ? 1 : 0), sep = CONFIG.branchAngle * Math.PI / 180;
+    for (let i = 0; i < kids; i++)
+        branch(x1, y1, a + (i - (kids - 1) / 2) * sep * (.8 + rand() * .5) + (rand() - .5) * .3, len * CONFIG.lengthRatio, Math.max(1, w * CONFIG.widthRatio), d + 1, me);
+}
+
+function addLeaves(x, y, birth) {
+    const blossom = rand() < CONFIG.blossomChance;
+    for (let j = 0; j < CONFIG.leafDensity; j++) {
+        const sx = x + (rand() - .5) * 26, sy = y + (rand() - .5) * 12;
+        leaves.push({ sx, sy, len: CONFIG.leafLength * (.5 + rand() * .8), bend: (rand() - .5) * 20, drift: (rand() - .5) * 14,
+            phase: rand() * 6.28, color: Math.floor(rand() * COLORS.leaves.length), width: rand() < .5 ? 1.3 : 2.1,
+            birth: birth + rand() * .4, blossom: blossom && j < 3 ? COLORS.blossom[j % 2] : null });
+    }
+    maxBirth = Math.max(maxBirth, birth + 1.5);
+}
+
+function drawPartial(c, s, p) {
+    const qx = s.x0 + (s.cx - s.x0) * p, qy = s.y0 + (s.cy - s.y0) * p;
+    const rx = s.cx + (s.x1 - s.cx) * p, ry = s.cy + (s.y1 - s.cy) * p;
+    c.beginPath(); c.moveTo(s.x0, s.y0);
+    c.quadraticCurveTo(qx, qy, qx + (rx - qx) * p, qy + (ry - qy) * p);
+    c.lineWidth = s.w; c.strokeStyle = s.color; c.stroke();
+}
+
+function drawTrunkBody(c, pb) {
+    const baseW = W * CONFIG.trunkWidth, topW = baseW * .45;
+    const bl = centerX - baseW / 2, br = centerX + baseW / 2, tl = centerX - topW / 2, tr = centerX + topW / 2, my = (groundY + trunkTopY) / 2;
+    c.save(); c.beginPath(); c.rect(0, groundY - (groundY - trunkTopY + 10) * pb, W, H); c.clip();
+    c.beginPath(); c.moveTo(bl - 10, groundY);
+    c.bezierCurveTo(bl + baseW * .12, my, tl - 6, my, tl, trunkTopY); c.lineTo(tr, trunkTopY);
+    c.bezierCurveTo(tr + 6, my, br - baseW * .12, my, br + 10, groundY); c.closePath();
+    c.fillStyle = shade(COLORS.trunk, -.25); c.fill(); c.restore();
+}
+
+function drawBranches(t) {
+    if (cache && cache.width > 0 && cache.height > 0) { ctx.drawImage(cache, 0, 0, W, H); return; }
+    cache = null;
+    // chỉ lưu ảnh cache khi màn hình có kích thước thật
+    const done = t > maxBirth + .3 && W > 50 && H > 50;
+    let c = ctx;
+    if (done) {
+        cache = document.createElement('canvas');
+        cache.width = Math.ceil(W * DPR); cache.height = Math.ceil(H * DPR);
+        c = cache.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    c.lineCap = 'round';
+    drawTrunkBody(c, Math.min(1, t / 1.2));
+    for (const s of segments) {
+        const p = Math.min(1, (t - s.birth) / s.dur);
+        if (p <= 0) continue;
+        c.globalAlpha = s.parent !== undefined && s.path < 0 ? .6 : 1;   // nhánh của vũ trụ khác thì mờ
+        drawPartial(c, s, p);
+    }
+    c.globalAlpha = 1;
+    if (done) ctx.drawImage(cache, 0, 0, W, H);
+}
+
+function drawLeaves(t, time) {
+    const buckets = new Map(), blossoms = [];
+    for (const l of leaves) {
+        const g = Math.min(1, (t - l.birth) / .8);
+        if (g <= 0) continue;
+        const key = l.color + '|' + l.width;
+        if (!buckets.has(key)) buckets.set(key, new Path2D());
+        const sway = Math.sin(time * 1.6 + l.phase) * 5 * CONFIG.wind;
+        const ex = l.sx + l.drift + sway, ey = l.sy + l.len * g, path = buckets.get(key);
+        path.moveTo(l.sx, l.sy);
+        path.quadraticCurveTo(l.sx + l.bend + sway * .5, l.sy + 4, l.sx + (ex - l.sx) * g, ey);
+        if (l.blossom && g >= 1) blossoms.push([ex, ey, l.blossom]);
+    }
+    ctx.globalAlpha = .8;
+    for (const [key, path] of buckets) {
+        const [ci, w] = key.split('|');
+        ctx.strokeStyle = COLORS.leaves[ci]; ctx.lineWidth = +w; ctx.stroke(path);
+    }
+    ctx.globalAlpha = .95;
+    for (const [x, y, col] of blossoms) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 2.6 * S + 1, 0, 6.28); ctx.fill(); }
+    ctx.globalAlpha = 1;
+}
+
+
+/* ---------------- Borges: con đường đã chọn ----------------
+   Mỗi hộp có một con đường sáng từ gốc lên. Rê chuột vào hộp hoặc menu
+   thì con đường đó chảy sáng lên. */
+function drawPaths(t, time) {
+    const p = Math.min(1, Math.max(0, (t - maxBirth + .2) / 1.2));
+    if (p <= 0) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const s of segments) {
+        if (!(s.path >= 0)) continue;
+        const hot = s.path === hoverIdx;
+        ctx.globalAlpha = p * (hot ? 1 : .7);
+        ctx.setLineDash(hot ? [8, 10] : []);
+        ctx.lineDashOffset = -time * 40;
+        ctx.strokeStyle = hot ? '#ffffff' : '#fde3ec';
+        ctx.lineWidth = Math.max(1.6, s.w * (hot ? .45 : .3));
+        ctx.beginPath(); ctx.moveTo(s.x0, s.y0); ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1); ctx.stroke();
+        // chấm sáng ở mỗi ngã rẽ
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fde3ec';
+        ctx.beginPath(); ctx.arc(s.x0, s.y0, (hot ? 3.2 : 2.2) + Math.sin(time * 3 + s.x0) * .6, 0, 6.28); ctx.fill();
+    }
+    ctx.restore();
+}
+
+/* Lời thì thầm từ những vũ trụ không được chọn (SỬA thoải mái) */
+const OTHER_HELLENS = [
+    'in another universe, Hellen runs a little bakery',
+    'in another universe, Hellen crochets tiny sweaters for cats',
+    'in another universe, Hellen stayed home and teaches math',
+    'in another universe, Hellen became a quant',
+    'in another universe, Hellen is a pastry chef in Paris',
+    'in another universe, Hellen runs a karate dojo',
+    'in another universe, Hellen travels the world as a food writer',
+    'in another universe, Hellen is a DJ',
+    'in another universe, Hellen writes novels',
+    'in another universe, Hellen illustrates picture books',
+];
+const whisperEl = document.getElementById('whisper');
+let nextWhisper = 0, whisperOff = 0, lastWhisper = -1;
+function whisperTick(t, time) {
+    if (t < maxBirth + 1.5 || openIdx >= 0) { whisperEl.classList.remove('show'); return; }
+    if (time > whisperOff) whisperEl.classList.remove('show');
+    if (time < nextWhisper) return;
+    // chọn một đầu nhánh mờ, tránh xa các hộp và mép màn hình
+    const boxes = boxEls.map(b => b.getBoundingClientRect());
+    for (let tries = 0; tries < 30; tries++) {
+        const k = Math.floor(Math.random() * tips.length), tp = tips[k];
+        if (chosenTips.has(k) || tp.x < 140 || tp.x > W - 140 || tp.y < 150) continue;
+        if (boxes.some(r => tp.x > r.left - 90 && tp.x < r.right + 90 && tp.y > r.top - 70 && tp.y < r.bottom + 30)) continue;
+        let idx; do { idx = Math.floor(Math.random() * OTHER_HELLENS.length); } while (idx === lastWhisper && OTHER_HELLENS.length > 1);
+        lastWhisper = idx;
+        whisperEl.textContent = OTHER_HELLENS[idx];
+        whisperEl.style.left = tp.x + 'px';
+        whisperEl.style.top = (tp.y - 10) + 'px';
+        whisperEl.classList.add('show');
+        break;
+    }
+    whisperOff = time + 3.2;
+    nextWhisper = time + 5;
+}
+
+/* ---------------- Đồi lượng giác ---------------- */
+function hillY(u) {
+    const c = Math.min(1, Math.max(0, u));
+    const main = Math.sin(Math.PI * Math.pow(c, CONFIG.peakSkew));
+    const ripple = CONFIG.rippleAmp * Math.sin(CONFIG.rippleFreq * Math.PI * c) * Math.sin(Math.PI * c);
+    return H * (CONFIG.hillBase - CONFIG.hillHeight * main - ripple);
+}
+const MARGIN = 0.04;
+const xOf = u => W * MARGIN + u * W * (1 - 2 * MARGIN);
+const uOf = x => (x - W * MARGIN) / (W * (1 - 2 * MARGIN));
+const peakU = () => Math.pow(.5, 1 / CONFIG.peakSkew);
+function surface(u) {
+    const e = .002, a = Math.atan2(hillY(u + e) - hillY(u - e), xOf(u + e) - xOf(u - e));
+    return { x: xOf(u), y: hillY(u), a, nx: Math.sin(a), ny: -Math.cos(a) };
+}
+function farY(x, layer, shift) {
+    const k = x / W;
+    if (layer === 0) return H * (.5 - .08 * Math.sin(2.1 * Math.PI * k + 1 + shift) - .05 * Math.sin(5.3 * Math.PI * k + shift * 2));
+    return H * (.62 - .07 * Math.sin(1.4 * Math.PI * k + 2.5 + shift) - .04 * Math.sin(4.1 * Math.PI * k + .7 + shift * 1.5));
+}
+function fillLayer(fn, color) {
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 6) ctx.lineTo(x, fn(x));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+}
+
+function drawHill(time) {
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, hillY(uOf(x)));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = COLORS.hill; ctx.fill();
+
+    ctx.save(); ctx.setLineDash([10 * S, 9 * S]); ctx.lineCap = 'round';
+    ctx.strokeStyle = COLORS.road; ctx.globalAlpha = .9; ctx.lineWidth = 3 * S;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 4) { const y = hillY(uOf(x)) + 14 * S; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.restore();
+
+    for (let i = 0; i < 26; i++) {
+        const u = i / 25 + .012 * Math.sin(i * 7.3), x = xOf(u), y = hillY(u) + (24 + 8 * Math.sin(i * 3.1)) * S;
+        const sw = Math.sin(time * 2 + i) * 1.5 * S;
+        ctx.strokeStyle = 'rgba(107,143,128,.7)'; ctx.lineWidth = 1.5 * S;
+        ctx.beginPath(); ctx.moveTo(x, y + 8 * S); ctx.lineTo(x + sw, y); ctx.stroke();
+        ctx.fillStyle = i % 3 ? COLORS.flower : '#fff';
+        for (let k = 0; k < 5; k++) { const a = k * 1.2566 + time * .3; ctx.beginPath(); ctx.arc(x + sw + Math.cos(a) * 3 * S, y + Math.sin(a) * 3 * S, 2.2 * S, 0, 6.28); ctx.fill(); }
+        ctx.fillStyle = '#ffeaa8'; ctx.beginPath(); ctx.arc(x + sw, y, 1.6 * S, 0, 6.28); ctx.fill();
+    }
+}
+
+function drawBubble(u, spin) {
+    const R = 30 * S * CONFIG.ballSize, p = surface(u);
+    ctx.save(); ctx.translate(p.x + p.nx * R, p.y + p.ny * R);
+    ctx.fillStyle = 'rgba(255,230,240,.22)'; ctx.strokeStyle = 'rgba(255,224,236,.95)'; ctx.lineWidth = 2.5 * S;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.28); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3 * S; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, R * .68, -2.5, -1.7); ctx.stroke();
+    ctx.rotate(spin); ctx.fillStyle = 'rgba(255,255,255,.7)';
+    ctx.beginPath(); ctx.arc(R * .55, 0, 3.5 * S, 0, 6.28); ctx.fill();
+    ctx.restore();
+}
+
+function drawCat(u, phase, happy, time) {
+    const C = COLORS.cat, p = surface(u), s = S * CONFIG.catSize;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+    ctx.lineWidth = 2.4 * s; ctx.strokeStyle = C.line; ctx.lineJoin = ctx.lineCap = 'round';
+    const ell = (x, y, rx, ry, f) => { ctx.beginPath(); ctx.ellipse(x * s, y * s, rx * s, ry * s, 0, 0, 6.28); ctx.fillStyle = f; ctx.fill(); ctx.stroke(); };
+    const wag = Math.sin(time * 5) * 6;
+    ctx.beginPath(); ctx.moveTo(-24 * s, -24 * s); ctx.quadraticCurveTo((-44 + wag * .3) * s, -30 * s, (-40 + wag) * s, -52 * s);
+    ctx.lineWidth = 7 * s; ctx.stroke(); ctx.lineWidth = 4 * s; ctx.strokeStyle = C.body; ctx.stroke();
+    ctx.lineWidth = 2.4 * s; ctx.strokeStyle = C.line;
+    [-17, -7, 9, 19].forEach((lx, i) => {
+        const o = i % 2 ? Math.PI : 0;
+        ell(lx + (happy ? 0 : Math.sin(phase + o) * 4), -5 - (happy ? 0 : Math.max(0, Math.cos(phase + o)) * 2.5), 6, 5, i < 2 ? C.body : C.light);
+    });
+    ell(0, -24, 28, 19, C.body); ell(2, -18, 15, 9, C.light);
+    const hx = 26, hy = -42 + (happy ? -4 : 0);
+    const tri = (pt, f, stroke) => { ctx.beginPath(); ctx.moveTo(pt[0] * s, pt[1] * s); ctx.lineTo(pt[2] * s, pt[3] * s); ctx.lineTo(pt[4] * s, pt[5] * s); ctx.closePath(); ctx.fillStyle = f; ctx.fill(); if (stroke) ctx.stroke(); };
+    tri([hx - 16, hy - 8, hx - 12, hy - 30, hx - 1, hy - 16], C.body, true);
+    tri([hx + 16, hy - 8, hx + 12, hy - 30, hx + 1, hy - 16], C.body, true);
+    tri([hx - 13, hy - 12, hx - 11, hy - 24, hx - 5, hy - 15], C.blush);
+    tri([hx + 13, hy - 12, hx + 11, hy - 24, hx + 5, hy - 15], C.blush);
+    ell(hx, hy, 21, 18, C.body);
+    ctx.lineWidth = 2.6 * s; ctx.beginPath();
+    if (happy) {
+        ctx.moveTo((hx - 11) * s, (hy - 1) * s); ctx.quadraticCurveTo((hx - 7) * s, (hy - 7) * s, (hx - 3) * s, (hy - 1) * s);
+        ctx.moveTo((hx + 3) * s, (hy - 1) * s); ctx.quadraticCurveTo((hx + 7) * s, (hy - 7) * s, (hx + 11) * s, (hy - 1) * s);
+    } else {
+        ctx.moveTo((hx - 11) * s, (hy - 5) * s); ctx.lineTo((hx - 5) * s, (hy - 2) * s); ctx.lineTo((hx - 11) * s, (hy + 1) * s);
+        ctx.moveTo((hx + 11) * s, (hy - 5) * s); ctx.lineTo((hx + 5) * s, (hy - 2) * s); ctx.lineTo((hx + 11) * s, (hy + 1) * s);
+    }
+    ctx.stroke();
+    ctx.fillStyle = C.blush; ctx.globalAlpha = .65;
+    ctx.beginPath(); ctx.ellipse((hx - 13) * s, (hy + 5) * s, 4.5 * s, 3 * s, 0, 0, 6.28); ctx.fill();
+    ctx.beginPath(); ctx.ellipse((hx + 13) * s, (hy + 5) * s, 4.5 * s, 3 * s, 0, 0, 6.28); ctx.fill();
+    ctx.globalAlpha = 1; ctx.lineWidth = 2 * s; ctx.beginPath();
+    ctx.moveTo((hx - 4) * s, (hy + 5) * s); ctx.quadraticCurveTo((hx - 2) * s, (hy + 8) * s, hx * s, (hy + 5) * s);
+    ctx.quadraticCurveTo((hx + 2) * s, (hy + 8) * s, (hx + 4) * s, (hy + 5) * s); ctx.stroke();
+    ctx.lineWidth = 2.4 * s;
+    happy ? ell(hx + 20, hy - 22 + Math.sin(time * 6) * 3, 6, 5, C.light) : ell(42, -24, 6, 5, C.light);
+    ctx.restore();
+}
+
+/* ---------------- Hộp mèo + menu ---------------- */
+const SECTIONS = ['sec-intro', 'sec-academic', 'sec-services', 'sec-blog', 'sec-misc'];
+const NAV_ORDER = [0, 1, 2, 3, 4];   // thứ tự trên menu
+const boxEls = [];
+let hoverIdx = -1;
+
+function boxSVG(label) {
+    const B = COLORS.box;
+    return `<svg viewBox="232 108 216 200" aria-hidden="true">
+  <path d="M262 186 L418 186 L432 196 L248 196 Z" fill="${B.inside}"/>
+  <g class="cat"><g transform="translate(0,64)">
+    <path d="M292 168 L300 122 L326 152 Z" fill="#fff8f2" stroke="#6b5a55" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M388 168 L380 122 L354 152 Z" fill="#fff8f2" stroke="#6b5a55" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M301 134 L306 152 L316 150 Z" fill="#f6c6d5"/><path d="M379 134 L374 152 L364 150 Z" fill="#f6c6d5"/>
+    <ellipse cx="340" cy="186" rx="64" ry="50" fill="#fff8f2" stroke="#6b5a55" stroke-width="3"/>
+    <path d="M314 182 q6 -7 12 0 M354 182 q6 -7 12 0" fill="none" stroke="#6b5a55" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="306" cy="198" rx="10" ry="6" fill="#f6c6d5"/><ellipse cx="374" cy="198" rx="10" ry="6" fill="#f6c6d5"/>
+    <path d="M333 196 q3.5 5 7 0 q3.5 5 7 0" fill="none" stroke="#6b5a55" stroke-width="2.5" stroke-linecap="round"/>
+  </g></g>
+  <rect x="248" y="194" width="184" height="108" rx="10" fill="${B.body}" stroke="${B.stroke}" stroke-width="3"/>
+  <text x="340" y="258" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="${label.length > 9 ? 22 : 26}" fill="${B.text}">${label}</text>
+  <g class="paws"><ellipse cx="312" cy="196" rx="14" ry="9" fill="#fff8f2" stroke="#6b5a55" stroke-width="2.5"/>
+  <ellipse cx="368" cy="196" rx="14" ry="9" fill="#fff8f2" stroke="#6b5a55" stroke-width="2.5"/></g>
+  <g class="lid"><rect x="242" y="178" width="196" height="18" rx="6" fill="${B.lid}" stroke="${B.stroke}" stroke-width="3"/></g>
+</svg>`;
+}
+
+const nav = document.getElementById('nav');
+SECTIONS.forEach((id, i) => {
+    const tpl = document.getElementById(id);
+    const el = document.createElement('div');
+    el.className = 'box' + (i === 0 ? ' intro' : '');
+    el.style.animationDelay = (-i * 0.9) + 's';
+    el.innerHTML = (i === 0 ? '<div class="tag">start here ♡</div>' : '') +
+        '<div class="string"></div><div style="position:relative">' + (i === 0 ? '<div class="glow"></div>' : '') + boxSVG(tpl.dataset.label) + '</div>';
+    el.addEventListener('click', () => openSection(i));
+    el.addEventListener('mouseenter', () => hoverIdx = i);
+    el.addEventListener('mouseleave', () => hoverIdx = -1);
+    document.body.appendChild(el);
+    boxEls.push(el);
+});
+NAV_ORDER.forEach(i => {
+    const tpl = document.getElementById(SECTIONS[i]);
+    const b = document.createElement('button');
+    b.textContent = tpl.id === 'sec-misc' ? 'Miscellaneous' : tpl.dataset.label;
+    if (i === 0) b.className = 'primary';
+    b.onclick = () => openSection(i);
+    b.onmouseenter = () => hoverIdx = i;
+    b.onmouseleave = () => hoverIdx = -1;
+    nav.appendChild(b);
+});
+
+/* Treo mỗi hộp vào đầu nhánh gần vị trí data-x, data-y nhất */
+const chosenTips = new Set();
+function placeBoxes() {
+    const used = new Set();
+    chosenTips.clear();
+    SECTIONS.forEach((id, i) => {
+        const tpl = document.getElementById(id);
+        const fx = +tpl.dataset.x, fy = Math.min(+tpl.dataset.y * H, trunkTopY - H * .06);
+        let best = null, bd = Infinity;
+        tips.forEach((tp, k) => {
+            if (used.has(k) || tp.y > trunkTopY - 20) return;
+            const d = (tp.x - W * fx) ** 2 + .5 * (tp.y - fy) ** 2;
+            if (d < bd) { bd = d; best = k; }
+        });
+        if (best === null) return;
+        used.add(best);
+        const tp = tips[best], el = boxEls[i];
+        // Lần ngược từ đầu nhánh về gốc: đó là con đường đã chọn
+        for (let k = tp.seg; k >= 0; k = segments[k].parent) segments[k].path = i;
+        chosenTips.add(best);
+        el.style.left = (tp.x - el.offsetWidth / 2) + 'px';
+        el.style.top = tp.y + 'px';
+    });
+}
+
+const wrap = document.getElementById('panel-wrap'), body = document.getElementById('panel-body');
+let openIdx = -1;
+function openSection(i) {
+    boxEls.forEach(b => b.classList.remove('open'));
+    boxEls[i].classList.add('open');
+    openIdx = i;
+    setTimeout(() => {
+        if (openIdx !== i) return;
+        body.innerHTML = document.getElementById(SECTIONS[i]).innerHTML;
+        document.getElementById('panel').scrollTop = 0;
+        wrap.classList.add('show');
+    }, 420);
+}
+function closeSection() {
+    wrap.classList.remove('show');
+    openIdx = -1;
+    setTimeout(() => boxEls.forEach(b => b.classList.remove('open')), 200);
+}
+document.getElementById('close').onclick = closeSection;
+wrap.addEventListener('click', e => { if (e.target === wrap) closeSection(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSection(); });
+
+/* ---------------- Tiện ích ---------------- */
+function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255];
+    const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)));
+    return `rgb(${c.map(f).join(',')})`;
+}
+
+let skyGrad;
+function resize() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    // Khung xem trước có thể có kích thước 0 lúc mới tải: lấy tối thiểu 1px
+    W = Math.max(1, innerWidth); H = Math.max(1, innerHeight);
+    canvas.width = Math.ceil(W * DPR); canvas.height = Math.ceil(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    S = Math.min(W, H) / 700;
+    CONFIG.hillHeight = W < H ? 0.13 : 0.22;
+    skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+    skyGrad.addColorStop(0, COLORS.skyTop);
+    skyGrad.addColorStop(1, COLORS.skyBottom);
+    stars.length = 0;
+    for (let i = 0; i < 80; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * .5, r: Math.random() * 1.3 + .3, p: Math.random() * 6 });
+    const firstTime = !growStart;
+    buildTree();
+    if (!firstTime) growStart = performance.now() - (maxBirth + 1) * 1000;
+}
+
+/* ---------------- Vòng lặp ---------------- */
+const hint = document.getElementById('scrollhint'), hintText = document.getElementById('scrolltext');
+function frame(now) {
+    // khung bị đổi cỡ mà không có sự kiện resize (hay gặp trong iframe)
+    if (Math.max(1, innerWidth) !== W || Math.max(1, innerHeight) !== H) resize();
+    if (W < 2 || H < 2) { requestAnimationFrame(frame); return; }
+    const time = now / 1000, t = (now - growStart) / 1000;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    target = max > 0 ? scrollY / max : 0;
+    prog += (target - prog) * CONFIG.smooth;
+
+    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+        ctx.globalAlpha = .25 + .3 * Math.sin(time * 1.5 + s.p); ctx.fillStyle = '#fff6ec';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    fillLayer(x => farY(x, 0, prog * .6), COLORS.far);
+    fillLayer(x => farY(x, 1, prog * 1.1), COLORS.mid);
+
+    drawBranches(t);
+    drawPaths(t, time);
+    drawLeaves(t, time);
+    whisperTick(t, time);
+    boxEls.forEach(b => b.classList.toggle('show', t > 2.6));
+
+    drawHill(time);
+
+    const pk = peakU();
+    const off = (30 * CONFIG.ballSize + 30 * CONFIG.catSize) * S / (W * (1 - 2 * MARGIN));
+    const catU = .02 + (pk - off - .005 - .02) * Math.min(1, prog / .95);
+    walked += Math.abs(catU - lastU) * W * .12; lastU = catU;
+    const atTop = prog > .95;
+    if (atTop && topTime === null) topTime = time;
+    if (!atTop) topTime = null;
+    let ballU = catU + off;
+    if (topTime !== null) { const k = Math.min(1, (time - topTime) / 2.2); ballU = pk + (1.03 - pk) * k * k; }
+    drawBubble(ballU, (xOf(ballU) - xOf(0)) / (30 * S * CONFIG.ballSize));
+    drawCat(catU, walked, atTop, time);
+
+    // Gợi ý cuộn: hiện ở đầu trang; tới đỉnh thì đổi lời nhắn
+    if (prog < .03) { hintText.textContent = 'scroll down to help the little cat push her bubble up the hill'; hint.style.opacity = 1; }
+    else if (topTime !== null && time - topTime > 2) { hintText.textContent = 'oh no, it rolled back down. scroll up to try again'; hint.style.opacity = 1; }
+    else hint.style.opacity = 0;
+
+    requestAnimationFrame(frame);
+}
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
