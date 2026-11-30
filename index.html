@@ -1073,10 +1073,16 @@ async function buildName() {
     o.font = f2; o.fillStyle = '#fff6ec'; o.fillText(NAME.part2, w1, fs);
     const img = o.getImageData(0, 0, nameW, nameH).data;
     nameDigits = [];
-    for (let y = 0; y < nameH; y += NAME.step) {
-        for (let x = 0; x < nameW; x += NAME.step * .8) {
-            const i = ((y | 0) * nameW + (x | 0)) * 4;
-            if (img[i + 3] > 110) {
+    // quét cả chiều dọc của ô (không chỉ 1 điểm) để không bỏ sót nét ngang mảnh, vd. gạch ngang chữ H
+    const sx = NAME.step * .8, sy = NAME.step;
+    for (let y = 0; y < nameH; y += sy) {
+        for (let x = 0; x < nameW; x += sx) {
+            let i = -1, best = 110;
+            for (let yy = y | 0; yy < Math.min(nameH, y + sy); yy++) {
+                const k = (yy * nameW + (x | 0)) * 4;
+                if (img[k + 3] > best) { best = img[k + 3]; i = k; }
+            }
+            if (i >= 0) {
                 nameDigits.push({ tx: x, ty: y, col: `rgb(${img[i]},${img[i + 1]},${img[i + 2]})`,
                     sx: Math.random() * nameW, sy: Math.random() * nameH + (Math.random() - .5) * nameH * 2,
                     delay: (x / nameW) * .9 + Math.random() * .5, ch: Math.random() < .5 ? '0' : '1', flip: Math.random() * 6.28 });
