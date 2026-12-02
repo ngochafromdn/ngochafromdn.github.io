@@ -410,17 +410,25 @@
 <template id="sec-industry" data-label="Industry" data-x="0.5" data-y="0.2">
     <h2>Industry experience</h2>
     <p class="state">Box opened. The cat has a day job, too.</p>
-    <!-- SỬA: mỗi công việc là một <li>. Thay [Role], [Company], thời gian và các gạch đầu dòng -->
+    <!-- SỬA: mỗi công việc là một <li> -->
     <ul>
-        <li><b>[Role]</b>, [Company] <span class="meta">· [Location] · [Month Year] – [Month Year]</span><br>
-            [One or two lines on what you built, what tools you used, and the impact (numbers if you have them).]</li>
-        <li><b>[Role]</b>, [Company] <span class="meta">· [Location] · [Month Year] – [Month Year]</span><br>
-            [One or two lines on what you built, what tools you used, and the impact.]</li>
+        <li><b>Data Science Intern</b>, BookSmart Properties <span class="meta">· Virginia, U.S.A. · May 2026 – Aug 2026</span><br>
+            Built and QA-tested linen-management workflows across desktop and mobile: pickup/drop-off tasks, audit timestamps, delivery/collection tracking, and mobile route interfaces.</li>
+        <li><b>Quantitative Researcher</b>, Ingate Capital <span class="meta">· Vietnam · May 2025 – Jul 2025</span><br>
+            Researched financial-market behavior; designed and evaluated data-driven strategies through systematic backtesting, and analyzed performance metrics and patterns in time-series data.</li>
+        <li><b>Data Science Intern</b>, HeyHi Pte Ltd. / SmartJen <span class="meta">· Singapore · Sep 2023 – Dec 2023</span><br>
+            Built LLM-based pipelines for automated content generation and summarization of educational user data, cutting manual workload by 40%. Integrated OCR and recommendation modules into a FastAPI backend for an AI tutoring app.</li>
+        <li><b>AI Trainee</b>, Cinnamon AI <span class="meta">· Jun 2023 – Sep 2023</span><br>
+            Intensive AI engineering traineeship; final project on document layout recovery and machine translation (Python, Django), awarded second prize.</li>
+        <li><b>Data Analytics Intern</b>, Otrafy <span class="meta">· Vietnam · Jun 2022 – Sep 2022</span><br>
+            Designed three interactive dashboards and optimized SQL queries, speeding up reporting by 50% and helping reduce food-chain waste by 15%; modeled database structures for supply-chain analytics.</li>
     </ul>
 
     <h3>Skills</h3>
-    <!-- SỬA: chỉnh lại cho đúng -->
-    <p>Python · Gurobi / Pyomo · Simulation · SQL · PyTorch · Git</p>
+    <p><b>Programming</b> · Python, Java, C++, R, MATLAB, SQL<br>
+       <b>Optimization</b> · Gurobi, AMPL, Pyomo, CVXPY, OR-Tools<br>
+       <b>ML / Data</b> · PyTorch, JAX, scikit-learn, NumPy, pandas, NetworkX<br>
+       <b>Tools</b> · Git, Linux, Jupyter, LaTeX</p>
 
     <p class="meta">Full details in my <a href="#" data-link="cv" target="_blank">CV ↗</a></p>
 </template>
@@ -968,7 +976,7 @@ const termOut = document.getElementById('termout'), cmdEl = document.getElementB
 const LINKS = {   // SỬA: link thật
     email: 'mailto:hnguyen03@wm.edu',
     linkedin: 'https://linkedin.com/in/nguyen-ngocha',
-    cv: 'cv.pdf',   // SỬA: tên file PDF trong repo (vd 'cv.pdf') hoặc link Google Drive
+    cv: 'cv.pdf',   // SỬA: thay file cv.pdf trong repo khi cập nhật CV
 };
 function fillLinks(root) { root.querySelectorAll('[data-link]').forEach(a => { a.href = LINKS[a.dataset.link]; }); }
 fillLinks(document);
