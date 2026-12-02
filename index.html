@@ -307,7 +307,7 @@
     <div class="links" id="links2">
         <a href="#intro" data-i="0" class="enter">[ introduction ]</a>
         <a href="#academic" data-i="1">[ academic ]</a>
-        <a href="#industry" data-i="2">[ industry ]</a>
+        <a href="#industry" data-i="2">[ industry experience ]</a>
         <a href="#services" data-i="3">[ services ]</a>
         <a href="#blog" data-i="4">[ blog ]</a>
         <a href="#misc" data-i="5">[ misc ]</a>
@@ -343,7 +343,7 @@
         <div class="mt-line" data-type="$ cd ../academic"></div>
         <div class="mt-out mt-btns">
             <a href="#academic" class="mt-next" data-i="1">[ academic → ]</a>
-            <a href="#industry" class="mt-next" data-i="2">[ industry ]</a>
+            <a href="#industry" class="mt-next" data-i="2">[ industry experience ]</a>
             <a href="#services" class="mt-next" data-i="3">[ services ]</a>
             <a href="#blog" class="mt-next" data-i="4">[ blog ]</a>
             <a href="#misc" class="mt-next" data-i="5">[ misc ]</a>
@@ -407,7 +407,7 @@
     </ul>
 </template>
 
-<template id="sec-industry" data-label="Industry" data-x="0.5" data-y="0.2">
+<template id="sec-industry" data-label="Industry experience" data-x="0.5" data-y="0.2">
     <h2>Industry experience</h2>
     <p class="state">Box opened. The cat has a day job, too.</p>
     <!-- SỬA: mỗi công việc là một <li> -->
@@ -873,7 +873,9 @@ function boxSVG(label) {
     <path d="M333 196 q3.5 5 7 0 q3.5 5 7 0" fill="none" stroke="#6b5a55" stroke-width="2.5" stroke-linecap="round"/>
   </g></g>
   <rect x="248" y="194" width="184" height="108" rx="10" fill="${B.body}" stroke="${B.stroke}" stroke-width="3"/>
-  <text x="340" y="258" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="${label.length > 9 ? 22 : 26}" fill="${B.text}">${label}</text>
+  ${label.length > 12 && label.includes(' ')
+    ? `<text x="340" y="243" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="22" fill="${B.text}">${label.split(' ')[0]}<tspan x="340" dy="28">${label.split(' ').slice(1).join(' ')}</tspan></text>`
+    : `<text x="340" y="258" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="${label.length > 9 ? 22 : 26}" fill="${B.text}">${label}</text>`}
   <g class="paws"><ellipse cx="312" cy="196" rx="14" ry="9" fill="#fff8f2" stroke="#6b5a55" stroke-width="2.5"/>
   <ellipse cx="368" cy="196" rx="14" ry="9" fill="#fff8f2" stroke="#6b5a55" stroke-width="2.5"/></g>
   <g class="lid"><rect x="242" y="178" width="196" height="18" rx="6" fill="${B.lid}" stroke="${B.stroke}" stroke-width="3"/></g>
@@ -997,10 +999,10 @@ function runCommand(raw) {
     begin();
     if (cmd in SECTION_CMDS) {
         const i = SECTION_CMDS[cmd];
-        say(`opening ${['introduction', 'academic', 'industry', 'services', 'blog', 'misc'][i]}… 🐱`, 'ok');
+        say(`opening ${['introduction', 'academic', 'industry experience', 'services', 'blog', 'misc'][i]}… 🐱`, 'ok');
         openSection(i);
     } else if (cmd === 'help' || cmd === '?') {
-        say('sections: introduction · academic · industry · services · blog · misc\ncontact:  email · linkedin · cv\nfun:      whoami · ls · bloom · clear');
+        say('sections: introduction · academic · industry experience · services · blog · misc\ncontact:  email · linkedin · cv\nfun:      whoami · ls · bloom · clear');
     } else if (cmd === 'ls') {
         say('introduction/  academic/  industry/  services/  blog/  misc/', 'ok');
     } else if (cmd === 'email' || cmd === 'mail') {
