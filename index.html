@@ -301,15 +301,16 @@
         <!-- SỬA: link thật -->
         <a href="mailto:hnguyen03@wm.edu">[ email ]</a>
         <a href="https://linkedin.com/in/nguyen-ngocha" target="_blank">[ linkedin ]</a>
-        <a href="https://ngochafromdn.github.io/#" target="_blank">[ cv ]</a>
+        <a href="#" data-link="cv" target="_blank">[ cv ]</a>
     </div>
     <div class="prompt second" id="p3"><b>hellen@garden</b>:~$ <span id="typed3"></span></div>
     <div class="links" id="links2">
         <a href="#intro" data-i="0" class="enter">[ introduction ]</a>
         <a href="#academic" data-i="1">[ academic ]</a>
-        <a href="#services" data-i="2">[ services ]</a>
-        <a href="#blog" data-i="3">[ blog ]</a>
-        <a href="#misc" data-i="4">[ misc ]</a>
+        <a href="#industry" data-i="2">[ industry ]</a>
+        <a href="#services" data-i="3">[ services ]</a>
+        <a href="#blog" data-i="4">[ blog ]</a>
+        <a href="#misc" data-i="5">[ misc ]</a>
     </div>
     <div class="term-out" id="termout"></div>
     <label class="term-in" id="termin"><b>hellen@garden</b>:~$&nbsp;<input id="cmd" autocomplete="off" spellcheck="false" placeholder="type help, introduction, email…" aria-label="Terminal command"></label>
@@ -342,9 +343,10 @@
         <div class="mt-line" data-type="$ cd ../academic"></div>
         <div class="mt-out mt-btns">
             <a href="#academic" class="mt-next" data-i="1">[ academic → ]</a>
-            <a href="#services" class="mt-next" data-i="2">[ services ]</a>
-            <a href="#blog" class="mt-next" data-i="3">[ blog ]</a>
-            <a href="#misc" class="mt-next" data-i="4">[ misc ]</a>
+            <a href="#industry" class="mt-next" data-i="2">[ industry ]</a>
+            <a href="#services" class="mt-next" data-i="3">[ services ]</a>
+            <a href="#blog" class="mt-next" data-i="4">[ blog ]</a>
+            <a href="#misc" class="mt-next" data-i="5">[ misc ]</a>
         </div>
     </div>
 
@@ -353,7 +355,7 @@
     <div class="linkgrid">
         <a href="mailto:hnguyen03@wm.edu">Email<small>hnguyen03@wm.edu</small></a>
         <a href="https://linkedin.com/in/nguyen-ngocha" target="_blank">LinkedIn<small>nguyen-ngocha</small></a>
-        <a href="#" target="_blank">CV<small>PDF</small></a>
+        <a href="#" data-link="cv" target="_blank">CV<small>PDF</small></a>
         <a href="#" target="_blank">Google Scholar<small>add link</small></a>
         <a href="#" target="_blank">GitHub<small>add link</small></a>
     </div>
@@ -403,6 +405,24 @@
         <li>VinBigData Fellowship (2024)</li>
         <li>Graduate Conference Travel Funding, William &amp; Mary</li>
     </ul>
+</template>
+
+<template id="sec-industry" data-label="Industry" data-x="0.5" data-y="0.2">
+    <h2>Industry experience</h2>
+    <p class="state">Box opened. The cat has a day job, too.</p>
+    <!-- SỬA: mỗi công việc là một <li>. Thay [Role], [Company], thời gian và các gạch đầu dòng -->
+    <ul>
+        <li><b>[Role]</b>, [Company] <span class="meta">· [Location] · [Month Year] – [Month Year]</span><br>
+            [One or two lines on what you built, what tools you used, and the impact (numbers if you have them).]</li>
+        <li><b>[Role]</b>, [Company] <span class="meta">· [Location] · [Month Year] – [Month Year]</span><br>
+            [One or two lines on what you built, what tools you used, and the impact.]</li>
+    </ul>
+
+    <h3>Skills</h3>
+    <!-- SỬA: chỉnh lại cho đúng -->
+    <p>Python · Gurobi / Pyomo · Simulation · SQL · PyTorch · Git</p>
+
+    <p class="meta">Full details in my <a href="#" data-link="cv" target="_blank">CV ↗</a></p>
 </template>
 
 <template id="sec-services" data-label="Services" data-x="0.73" data-y="0.36">
@@ -854,7 +874,7 @@ function boxSVG(label) {
 
 
 /* ---------- Hộp mèo SVG treo trên cây 1-0 ---------- */
-const SECTIONS = ['sec-intro', 'sec-academic', 'sec-services', 'sec-blog', 'sec-misc'];
+const SECTIONS = ['sec-intro', 'sec-academic', 'sec-industry', 'sec-services', 'sec-blog', 'sec-misc'];
 const boxEls = [];
 SECTIONS.forEach((id, i) => {
     const tpl = document.getElementById(id);
@@ -868,7 +888,7 @@ SECTIONS.forEach((id, i) => {
     boxEls.push(el);
 });
 function placeBoxes() {
-    // 5 hộp đứng yên, xếp đối xứng theo chính khung tán cây
+    // 6 hộp đứng yên, xếp đối xứng theo chính khung tán cây
     if (!tips.length) return;
     const xs = tips.map(t => t.x).sort((p, q) => p - q), ys = tips.map(t => t.y).sort((p, q) => p - q);
     const q = (arr, f) => arr[Math.floor(f * (arr.length - 1))];
@@ -878,7 +898,8 @@ function placeBoxes() {
     const layout = [                                          // [vị trí ngang 0..1, độ cao 0..1 trong tán]
         [.5, .62],         // Introduction
         [.3, .28],         // Academic
-        [.7, .28],         // Services
+        [.7, .28],         // Industry
+        [.22, 1.75],       // Services (treo thấp, bên trái thân cây)
         [.11, .72],        // Blog
         [.89, .72],        // Misc.
     ];
@@ -925,6 +946,7 @@ function openSection(i) {
     setTimeout(() => {
         if (openIdx !== i) return;
         body.innerHTML = document.getElementById(SECTIONS[i]).innerHTML;
+        fillLinks(body);
         document.getElementById('panel').scrollTop = 0;
         wrap.classList.add('show');
         runMiniTerms(body);
@@ -946,10 +968,12 @@ const termOut = document.getElementById('termout'), cmdEl = document.getElementB
 const LINKS = {   // SỬA: link thật
     email: 'mailto:hnguyen03@wm.edu',
     linkedin: 'https://linkedin.com/in/nguyen-ngocha',
-    cv: 'https://ngochafromdn.github.io/#',
+    cv: 'cv.pdf',   // SỬA: tên file PDF trong repo (vd 'cv.pdf') hoặc link Google Drive
 };
-const SECTION_CMDS = { introduction: 0, intro: 0, about: 0, academic: 1, research: 1, services: 2, service: 2, teaching: 2, blog: 3, misc: 4, miscellaneous: 4, hobbies: 4 };
-const COMMANDS = ['help', 'introduction', 'academic', 'services', 'blog', 'misc', 'email', 'linkedin', 'cv', 'whoami', 'ls', 'bloom', 'clear'];
+function fillLinks(root) { root.querySelectorAll('[data-link]').forEach(a => { a.href = LINKS[a.dataset.link]; }); }
+fillLinks(document);
+const SECTION_CMDS = { introduction: 0, intro: 0, about: 0, academic: 1, research: 1, industry: 2, work: 2, experience: 2, jobs: 2, services: 3, service: 3, teaching: 3, blog: 4, misc: 5, miscellaneous: 5, hobbies: 5 };
+const COMMANDS = ['help', 'introduction', 'academic', 'industry', 'services', 'blog', 'misc', 'email', 'linkedin', 'cv', 'whoami', 'ls', 'bloom', 'clear'];
 function say(html, cls = '') {
     const line = document.createElement('div');
     if (cls) line.className = cls;
@@ -965,12 +989,12 @@ function runCommand(raw) {
     begin();
     if (cmd in SECTION_CMDS) {
         const i = SECTION_CMDS[cmd];
-        say(`opening ${['introduction', 'academic', 'services', 'blog', 'misc'][i]}… 🐱`, 'ok');
+        say(`opening ${['introduction', 'academic', 'industry', 'services', 'blog', 'misc'][i]}… 🐱`, 'ok');
         openSection(i);
     } else if (cmd === 'help' || cmd === '?') {
-        say('sections: introduction · academic · services · blog · misc\ncontact:  email · linkedin · cv\nfun:      whoami · ls · bloom · clear');
+        say('sections: introduction · academic · industry · services · blog · misc\ncontact:  email · linkedin · cv\nfun:      whoami · ls · bloom · clear');
     } else if (cmd === 'ls') {
-        say('introduction/  academic/  services/  blog/  misc/', 'ok');
+        say('introduction/  academic/  industry/  services/  blog/  misc/', 'ok');
     } else if (cmd === 'email' || cmd === 'mail') {
         say(`📮 <a href="${LINKS.email}">hnguyen03@wm.edu</a>`);
         location.href = LINKS.email;
@@ -1038,7 +1062,7 @@ function typeSequence() {
     setTimeout(() => { document.getElementById('p3').style.visibility = 'visible'; }, t);
     t = typeInto(document.getElementById('typed3'), 'ls ./garden/', t + 200, 55);
     document.querySelectorAll('#links2 a').forEach((a, i) => setTimeout(() => a.classList.add('on'), t + 300 + i * 180));
-    setTimeout(() => { document.getElementById('termin').classList.add('on'); say('type <b>help</b> to see what you can do, or just type <b>introduction</b> ↵', 'ok'); }, t + 300 + 5 * 180 + 300);
+    setTimeout(() => { document.getElementById('termin').classList.add('on'); say('type <b>help</b> to see what you can do, or just type <b>introduction</b> ↵', 'ok'); }, t + 300 + 6 * 180 + 300);
 }
 
 /* ---------- Tên ghép từ chữ số 0/1 ----------
