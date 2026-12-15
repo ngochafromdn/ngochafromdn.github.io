@@ -248,6 +248,12 @@
     .mini-term .mt-next:hover { color: #f4bfd0 !important; }
     .mini-term .mt-caret { display: inline-block; width: .55em; color: #f4bfd0; animation: blink 1s steps(1) infinite; }
     .post { padding: 12px 0; border-bottom: 1px dashed rgba(191,230,211,.25); }
+    .product { margin-top: 14px; padding: 16px; border-radius: 16px; background: rgba(191, 230, 211, .06); border: 1px solid rgba(191, 230, 211, .25); }
+    .product h3 { margin-top: 14px !important; }
+    .product p { margin: 6px 0; }
+    .product-shot { display: block; border-radius: 12px; overflow: hidden; border: 1px solid rgba(244, 191, 208, .35); }
+    .product-shot img { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; transition: transform .4s ease; }
+    .product-shot:hover img { transform: scale(1.03); }
     .post small { color: var(--mint); }
 
     /* ===== Gợi ý cuộn ===== */
@@ -311,6 +317,7 @@
         <a href="#services" data-i="3">[ services ]</a>
         <a href="#blog" data-i="4">[ blog ]</a>
         <a href="#misc" data-i="5">[ misc ]</a>
+        <a href="#products" data-i="6">[ products ]</a>
     </div>
     <div class="term-out" id="termout"></div>
     <label class="term-in" id="termin"><b>hellen@garden</b>:~$&nbsp;<input id="cmd" autocomplete="off" spellcheck="false" placeholder="type help, introduction, email…" aria-label="Terminal command"></label>
@@ -347,6 +354,7 @@
             <a href="#services" class="mt-next" data-i="3">[ services ]</a>
             <a href="#blog" class="mt-next" data-i="4">[ blog ]</a>
             <a href="#misc" class="mt-next" data-i="5">[ misc ]</a>
+            <a href="#products" class="mt-next" data-i="6">[ products ]</a>
         </div>
     </div>
 
@@ -462,11 +470,8 @@
 
 <template id="sec-blog" data-label="Blog" data-x="0.1" data-y="0.45">
     <h2>Blog</h2>
-    <p class="state">Box opened. Thoughts found inside, mostly unfinished.</p>
-    <!-- SỬA: mỗi bài là một .post -->
-    <div class="post"><small>Coming soon</small><br><b>Pushing the boulder: notes from PhD application season</b></div>
-    <div class="post"><small>Coming soon</small><br><b>Flow matching, explained with bubbles</b></div>
-    <div class="post"><small>Coming soon</small><br><b>What game theory taught me about group projects</b></div>
+    <!-- SỬA: mỗi bài là một .post, ví dụ:
+    <div class="post"><small>Dec 2026</small><br><b>Tên bài</b></div> -->
 </template>
 
 <template id="sec-misc" data-label="Misc." data-x="0.9" data-y="0.45">
@@ -483,6 +488,28 @@
         <div class="hobby"><b>🎨 Drawing</b><small>Doodles, sketches, and little drawings</small></div>
         <div class="hobby"><b>✈️ Travel</b><small>Collecting places and the food there</small></div>
         <div class="hobby"><b>✨ ...</b><small>More to come</small></div>
+    </div>
+</template>
+
+<template id="sec-products" data-label="Products" data-x="0.78" data-y="0.45">
+    <h2>Products</h2>
+    <p class="state">Box opened. Things I built that you can actually use.</p>
+    <p>Small projects I've turned into something people can try in a browser, no install needed.</p>
+    <!-- SỬA: mỗi sản phẩm là một .product -->
+    <div class="product">
+        <a class="product-shot" href="https://ngochafromdn.github.io/o-an-quan/" target="_blank"><img src="products/o-an-quan.jpg" alt="Start screen of Ô Ăn Quan: a golden board with bamboo and the level menu" loading="lazy"></a>
+        <h3>Ô Ăn Quan <span class="meta">· Vietnamese mancala game</span></h3>
+        <p>A browser version of the traditional Vietnamese board game: sow gold nuggets around the board, chain moves, and capture the two Quans. You play against a bot at three levels:</p>
+        <ul>
+            <li><b>Easy</b> picks a random legal move.</li>
+            <li><b>Medium</b> grabs the most points it can this turn.</li>
+            <li><b>Hard</b> looks six moves ahead with minimax and alpha-beta pruning (backward induction), assuming you answer as well as possible.</li>
+        </ul>
+        <p>New players get an animated tutorial first. The rules engine and bots are written in Python and run right in your browser (Pyodide); the board is hand-drawn SVG with a synthesized đàn tranh soundtrack.</p>
+        <div class="linkgrid">
+            <a href="https://ngochafromdn.github.io/o-an-quan/" target="_blank">▶ Play now<small>runs in your browser</small></a>
+            <a href="https://github.com/ngochafromdn/o-an-quan" target="_blank">Source code<small>GitHub</small></a>
+        </div>
     </div>
 </template>
 
@@ -884,7 +911,7 @@ function boxSVG(label) {
 
 
 /* ---------- Hộp mèo SVG treo trên cây 1-0 ---------- */
-const SECTIONS = ['sec-intro', 'sec-academic', 'sec-industry', 'sec-services', 'sec-blog', 'sec-misc'];
+const SECTIONS = ['sec-intro', 'sec-academic', 'sec-industry', 'sec-services', 'sec-blog', 'sec-misc', 'sec-products'];
 const boxEls = [];
 SECTIONS.forEach((id, i) => {
     const tpl = document.getElementById(id);
@@ -898,7 +925,7 @@ SECTIONS.forEach((id, i) => {
     boxEls.push(el);
 });
 function placeBoxes() {
-    // 6 hộp đứng yên, xếp đối xứng theo chính khung tán cây
+    // 7 hộp đứng yên, xếp đối xứng theo chính khung tán cây
     if (!tips.length) return;
     const xs = tips.map(t => t.x).sort((p, q) => p - q), ys = tips.map(t => t.y).sort((p, q) => p - q);
     const q = (arr, f) => arr[Math.floor(f * (arr.length - 1))];
@@ -912,6 +939,7 @@ function placeBoxes() {
         [.22, 1.75],       // Services (treo thấp, bên trái thân cây)
         [.11, .72],        // Blog
         [.89, .72],        // Misc.
+        [.78, 1.75],       // Products (treo thấp, bên phải thân cây, đối xứng với Services)
     ];
     boxEls.forEach((el, i) => {
         const [fx, fy] = layout[i];
@@ -982,8 +1010,8 @@ const LINKS = {   // SỬA: link thật
 };
 function fillLinks(root) { root.querySelectorAll('[data-link]').forEach(a => { a.href = LINKS[a.dataset.link]; }); }
 fillLinks(document);
-const SECTION_CMDS = { introduction: 0, intro: 0, about: 0, academic: 1, research: 1, industry: 2, work: 2, experience: 2, jobs: 2, services: 3, service: 3, teaching: 3, blog: 4, misc: 5, miscellaneous: 5, hobbies: 5 };
-const COMMANDS = ['help', 'introduction', 'academic', 'industry', 'services', 'blog', 'misc', 'email', 'linkedin', 'cv', 'whoami', 'ls', 'bloom', 'clear'];
+const SECTION_CMDS = { introduction: 0, intro: 0, about: 0, academic: 1, research: 1, industry: 2, work: 2, experience: 2, jobs: 2, services: 3, service: 3, teaching: 3, blog: 4, misc: 5, miscellaneous: 5, hobbies: 5, products: 6, product: 6, projects: 6, games: 6, game: 6 };
+const COMMANDS = ['help', 'introduction', 'academic', 'industry', 'services', 'blog', 'misc', 'products', 'email', 'linkedin', 'cv', 'whoami', 'ls', 'bloom', 'clear'];
 function say(html, cls = '') {
     const line = document.createElement('div');
     if (cls) line.className = cls;
@@ -999,12 +1027,12 @@ function runCommand(raw) {
     begin();
     if (cmd in SECTION_CMDS) {
         const i = SECTION_CMDS[cmd];
-        say(`opening ${['introduction', 'academic', 'industry experience', 'services', 'blog', 'misc'][i]}… 🐱`, 'ok');
+        say(`opening ${['introduction', 'academic', 'industry experience', 'services', 'blog', 'misc', 'products'][i]}… 🐱`, 'ok');
         openSection(i);
     } else if (cmd === 'help' || cmd === '?') {
-        say('sections: introduction · academic · industry experience · services · blog · misc\ncontact:  email · linkedin · cv\nfun:      whoami · ls · bloom · clear');
+        say('sections: introduction · academic · industry experience · services · blog · misc · products\ncontact:  email · linkedin · cv\nfun:      whoami · ls · bloom · clear');
     } else if (cmd === 'ls') {
-        say('introduction/  academic/  industry/  services/  blog/  misc/', 'ok');
+        say('introduction/  academic/  industry/  services/  blog/  misc/  products/', 'ok');
     } else if (cmd === 'email' || cmd === 'mail') {
         say(`📮 <a href="${LINKS.email}">hnguyen03@wm.edu</a>`);
         location.href = LINKS.email;
